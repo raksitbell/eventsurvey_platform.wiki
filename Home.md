@@ -7,17 +7,6 @@ Frontend ของ **Event + Survey Management Platform** (SRS v1.0.0)
 - **Mock API:** https://eventmockapi.vercel.app
 - **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · next-intl v4
 
-## เริ่มที่นี่
-
-| ถ้าคุณคือ… | อ่านหน้านี้ |
-|---|---|
-| คนใหม่ในทีม | [Getting Started](Getting-Started) → [Project Structure](Project-Structure) |
-| คนที่จะเขียนฟีเจอร์ | [Coding Conventions](Coding-Conventions) · [Component Guidelines](Component-Guidelines) · [Dos and Don'ts](Dos-and-Donts) |
-| คนที่ดูภาพรวมสินค้า | [Product Overview](Product-Overview) · [Roles and Permissions](Roles-and-Permissions) |
-| คนที่ต่อข้อมูล / API | [BFF and Data Binding](BFF-and-Data-Binding) · [Backend Mock API](Backend-Mock-API) |
-| คนที่ทำ UI / ธีม | [Styling Guide](Styling-Guide) · [Internationalization](Internationalization) |
-| คนที่อยากรู้ว่าเหลืออะไร | [Roadmap and Status](Roadmap-and-Status) |
-
 ## สารบัญทั้งหมด
 
 ### Product
