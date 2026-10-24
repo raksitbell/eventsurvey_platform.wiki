@@ -1,1 +1,1 @@
-[EventSurvey Platform](https://github.com/raksitbell/eventsurvey_platform) · [SRS](https://docs.google.com/document/d/1iNZTqeIchjKrGc6Cm_lpYVGl5y6Mp--KHQrXXUgzPa0/edit) · [Mock API](https://eventmockapi.vercel.app) · ที่มาของเนื้อหา: `README.md` + `AGENTS.md`
+[EventSurvey Platform](https://github.com/raksitbell/eventsurvey_platform) · [Schema DBML](https://github.com/raksitbell/eventsurvey_platform/blob/dev/schema.dbml) · [Public Database Diagram](https://dbdiagram.io/d/eventsurvey_platform-system-diagram-6ad97841f65bbc60f6fafa5d)

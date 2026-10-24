@@ -1,33 +1,9 @@
-# EventSurvey Platform Wiki
+# EventSurvey Platform — Data Structure
 
-Frontend ของ **Event + Survey Management Platform** (SRS v1.0.0)
-แอปสำหรับสร้างและบริหารอีเวนต์ การลงทะเบียน และการตอบแบบสอบถาม พร้อม Dashboard สรุปผลและส่งออกรายงาน
+Wiki นี้เก็บเอกสารโครงสร้างข้อมูลของ Event & Survey Management Platform
 
-- **SRS:** [Software Requirement Specification (Draft)](https://docs.google.com/document/d/1iNZTqeIchjKrGc6Cm_lpYVGl5y6Mp--KHQrXXUgzPa0/edit)
-- **Mock API:** https://eventmockapi.vercel.app
-- **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · next-intl v4
+- [Schema Guide](Schema-DBML) — หน้าที่ของตาราง ความสัมพันธ์ และกฎข้อมูล
+- [Public Database Diagram](https://dbdiagram.io/d/eventsurvey_platform-system-diagram-6ad97841f65bbc60f6fafa5d) — ดูความสัมพันธ์แบบ Interactive
+- [Source DBML](https://github.com/raksitbell/eventsurvey_platform/blob/dev/schema.dbml) — ไฟล์ต้นทางใน Repository
 
-## สารบัญทั้งหมด
-
-### Product
-- **[Product Overview](Product-Overview)** — วัตถุประสงค์, ขอบเขต, Business Rules (BR-001 – BR-009)
-- **[Roles and Permissions](Roles-and-Permissions)** — IAM RBAC, path access, impersonation
-- **[Roadmap and Status](Roadmap-and-Status)** — สิ่งที่มีแล้ว / ยังไม่มี ตาม Must Have ของ SRS
-
-### Development
-- **[Getting Started](Getting-Started)** — prerequisites, env, scripts, demo accounts
-- **[Project Structure](Project-Structure)** — repo map และหน้าที่ของแต่ละโฟลเดอร์
-- **[BFF and Data Binding](BFF-and-Data-Binding)** — route handlers, services, การ join ข้อมูล
-- **[Backend Mock API](Backend-Mock-API)** — resources และเอกสารฝั่ง backend
-
-### Standards
-- **[Coding Conventions](Coding-Conventions)** — ที่วางไฟล์, naming, server/client components
-- **[Internationalization](Internationalization)** — กฎ next-intl, navigation, translation keys
-- **[Styling Guide](Styling-Guide)** — Tailwind v4 theme tokens, dark mode, logical properties
-- **[Component Guidelines](Component-Guidelines)** — โครงสร้าง component, charts, icons, modals
-- **[Dos and Don'ts](Dos-and-Donts)** — ข้อห้ามและกับดักที่เจอจริงในโปรเจกต์นี้
-
----
-
-> Wiki นี้สรุปจากเอกสารอ้างอิงในรีโป: `README.md` และ `AGENTS.md`
-> แก้ที่รีโปแล้วอัปเดต Wiki ให้ตรงกันด้วย — ดู [Contributing to this Wiki](Contributing-to-this-Wiki)
+> `schema.dbml` เป็น Logical Data Model สำหรับสื่อสารและออกแบบข้อมูล ไม่ใช่ Database Migration หรือสัญญา Mock API ปัจจุบัน
