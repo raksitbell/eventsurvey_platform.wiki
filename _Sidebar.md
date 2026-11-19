@@ -1,7 +1,38 @@
-### [🏠 Home](Home)
+### [Home](Home)
 
-**Data Structure**
+**Platform Administration**
+
+- [Platform Overview](Platform-Overview)
+- [Event Creation](Event-Creation)
+- [User Activity](User-Activity)
+
+**User Management & Permissions**
+
+- [Event Team](Event-Team)
+- [Add Event Admin](Add-Event-Admin)
+- [Role Permissions](Role-Permissions)
+
+**Form Management**
+
+- [Registration Builder](Registration-Builder)
+- [Survey Builder](Survey-Builder)
+- [Form Preview](Form-Preview)
+
+**Dashboard & Reports**
+
+- [Analytics](Analytics)
+- [Submission Data](Submission-Data)
+- [Export](Export)
+
+**Event Setup & Participant Experience**
+
+- [Event Setup](Event-Setup)
+- [Branding](Branding)
+- [LCD](LCD)
+- [QR Code](QR-Code)
+- [Participant](Participant)
+
+**เอกสารอ้างอิง**
+
 - [Schema Guide](Schema-DBML)
-
-**Frontend Architecture**
-- [Event Dashboard & Reporting](Event-Dashboard-and-Reporting)
+- [Dashboard Architecture](Event-Dashboard-and-Reporting)

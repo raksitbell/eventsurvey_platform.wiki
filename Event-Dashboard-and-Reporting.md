@@ -2,18 +2,22 @@
 
 เอกสารนี้อธิบายสถาปัตยกรรม โครงสร้างคอมโพเนนต์ และแนวทางการทำงานของระบบ **Event Dashboard Builder & Reporting** ในฝั่ง Frontend (`src/components/event/`, `src/services/event/`, `src/core/event/`) เพื่อให้ทีมเข้าใจภาพรวมได้ง่าย
 
+หากต้องการตามรอยข้อมูลตั้งแต่ตัวกรองถึงกราฟ ให้เริ่มที่ [Analytics](Analytics) สำหรับที่มาของคำตอบและการคำนวณความครบถ้วน ดู [Submission Data](Submission-Data) ส่วนวิธีสร้าง CSV และพิมพ์รายงานอยู่ใน [Export](Export)
+
 ---
 
 ## 1. ภาพรวมระบบ (Overview)
 
-ระบบรายงานและแดชบอร์ดของแต่ละ Event ถูกออกแบบให้รวมศูนย์อยู่ในหน้าเดียว (Unified Workspace) โดยแบ่งออกเป็น 4 ส่วนหลักตาม Route:
+แดชบอร์ดและหน้ารายงานอยู่ใน Event Workspace เส้นทางหลักใน `dev` ที่ commit `b0e0296` มีดังนี้
 
 | หน้า (Route) | โฟลเดอร์หลัก | หน้าที่หลัก |
 |---|---|---|
 | `/event` | `src/components/event/workspace/` | แสดงข้อมูล Event ปัจจุบัน สถานะ และบทบาทของผู้ใช้ |
-| `/event/analytics` | `src/components/event/dashboard/` | แสดงภาพรวมสถิติเบื้องต้น (KPI 4 ช่อง, กราฟแนวโน้มการลงทะเบียน, Key Insights) |
-| `/event/dashboard` | `src/components/event/builder/` | แดชบอร์ดหลักของกิจกรรม พร้อมโหมดปรับแต่ง **3×3 Interactive Builder** ในตัว |
+| `/event/analytics` | `src/app/[locale]/(event)/event/analytics/` | ส่งต่อไปยัง `/event/dashboard` |
+| `/event/dashboard`<br/>`/event/dashboard/builder` | `src/components/event/builder/` | แดชบอร์ดหลักของกิจกรรมและหน้า **3×3 Interactive Builder** |
 | `/event/responses`<br/>`/event/exports`<br/>`/event/trash` | `src/components/event/reports/` | ตารางข้อมูลคำตอบ, ส่งออกรายงาน CSV/PDF และกู้คืนรายการที่ถูกลบภายใน 30 วัน |
+
+[Analytics redirect](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/app/%5Blocale%5D/%28event%29/event/analytics/page.tsx#L1-L6) · [Dashboard](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/app/%5Blocale%5D/%28event%29/event/dashboard/page.tsx#L1-L4) · [Dashboard Builder](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/app/%5Blocale%5D/%28event%29/event/dashboard/builder/page.tsx#L1-L4)
 
 ---
 
@@ -23,16 +27,10 @@
 
 ```text
 src/components/event/
-├── workspace/                        # 1. หน้า Event Workspace (/event)
+├── workspace/                        # หน้า Event Workspace (/event)
 │   └── EventWorkspacePanel.tsx       # แสดงข้อมูลอีเวนต์ปัจจุบัน สถานะ และสิทธิ์ของผู้ใช้
 │
-├── dashboard/                        # 2. หน้าภาพรวมสถิติเบื้องต้น (/event/analytics)
-│   ├── EventDashboardView.tsx        # Container จัดวางเลย์เอาต์ภาพรวมสถิติ
-│   ├── MetricCardsGrid.tsx           # การ์ดตัวเลข KPI 4 ช่อง
-│   ├── RegistrationTrendChart.tsx    # กราฟแนวโน้มการลงทะเบียน
-│   └── KeyInsightsCard.tsx           # การ์ดสรุปข้อมูลเชิงลึก (Key Insights)
-│
-├── builder/                          # 3. ระบบ Event Dashboard & 3×3 Builder (/event/dashboard)
+├── builder/                          # Event Dashboard และ 3×3 Builder (/event/dashboard)
 │   ├── PublishedDashboard.tsx        # Container หลัก: จัดการ State, Save/Load Draft, Publish API
 │   ├── DashboardBuilder.tsx          # Entry alias สำหรับ /event/dashboard/builder
 │   ├── useDashboardPointerDrag.ts    # Custom Hook: คำนวณพิกัด 2D Drag & Drop (60–120fps) + Focus Scroll
@@ -44,7 +42,7 @@ src/components/event/
 │   ├── WidgetSizeMenu.tsx            # Drawer ปรับขนาดการ์ด (เลื่อนจากล่างขึ้นบน: Small, Medium, Large, Custom 3×3)
 │   └── HoldToDeleteButton.tsx        # ปุ่มกดค้างเพื่อลบวิดเจ็ตพร้อมแถบสถานะสีแดง
 │
-└── reports/                          # 4. ระบบรายงานและจัดการข้อมูล (/event/responses, /exports, /trash)
+└── reports/                          # ระบบรายงาน (/event/responses, /event/exports, /event/trash)
     ├── ReportShell.tsx               # โครงสร้างหลักและแถบแท็บนำทาง (Dashboard, Responses, Exports, Trash)
     ├── ResponsesView.tsx             # ตารางข้อมูลคำตอบ + ตัวกรองตามแบบฟอร์ม (?formId=...)
     ├── ExportsView.tsx               # หน้าส่งออกไฟล์ CSV และพิมพ์รายงาน PDF
@@ -62,7 +60,7 @@ flowchart TD
     PD["PublishedDashboard.tsx<br/>(Container: State, Drafts, Publish API)"]
     HOOK["useDashboardPointerDrag.ts<br/>(2D Pointer Drag Engine + Drawer Focus Scroll)"]
     TB["DashboardToolbar.tsx<br/>(Header, Mode Toggle, +Widget Palette)"]
-    GHOST["DashboardDragGhost.tsx<br/>(60–120fps Floating Drag Card)"]
+    GHOST["DashboardDragGhost.tsx<br/>(Floating Drag Card)"]
     CARD["DashboardWidgetCard.tsx<br/>(3×3 Grid Card Shell + Spotlight Focus)"]
     SETTINGS["WidgetSettings.tsx<br/>(Side/Top Attached Drawer Form)"]
     PREVIEW["WidgetPreview.tsx<br/>(Title, Source Link, Date Badge, Chart/KPI)"]
@@ -91,7 +89,7 @@ flowchart TD
   - **Large / ใหญ่ (`3×3`)** — กว้าง 3 คอลัมน์ × สูง 3 แถว
   - **Custom / ปรับแต่งเอง (`3×3` Matrix)** — กางตาราง 9 ช่องให้เลือกขนาดความกว้าง × ความสูงได้อิสระ (เช่น `2×1`, `3×1`, `1×2`, `2×3`)
 
-### 4.2 การลากวาง 2 มิติแบบอิสระ 60–120fps (`useDashboardPointerDrag` + `DashboardDragGhost`)
+### 4.2 การลากวาง 2 มิติแบบอิสระ (`useDashboardPointerDrag` + `DashboardDragGhost`)
 - ใช้ `PointerEvent` ร่วมกับการแคชพิกัดการ์ด (`getBoundingClientRect`) ตอนเริ่มลาก และอัปเดตตำแหน่งการ์ดลอยผ่าน `transform: translate3d(...)` บน DOM โดยตรง
 - ไม่เกิดการ Re-render ของ React ในทุกเฟรมที่ขยับเมาส์ ทำให้ลากการ์ดได้ลื่นไหลและสลับตำแหน่งกับช่องเป้าหมายบนกริด 3×3 ได้ทันที
 
