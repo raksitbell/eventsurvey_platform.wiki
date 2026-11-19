@@ -34,5 +34,6 @@
 
 **เอกสารอ้างอิง**
 
+- [Team Responsibilities](Team-Responsibilities)
 - [Schema Guide](Schema-DBML)
 - [Dashboard Architecture](Event-Dashboard-and-Reporting)
