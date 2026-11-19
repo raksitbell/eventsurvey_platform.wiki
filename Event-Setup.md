@@ -12,22 +12,25 @@
 | ปิด | เปิด | `public` หรือ Direct |
 | เปิด | เปิด | `registered_only` ถ้าเลือกให้ลงทะเบียนก่อน กรณีอื่นเป็น `public` |
 
-ขั้น Publish ตรวจชื่องานและสถานที่ของทุกภาษาที่ตั้งไว้ ตรวจเวลาจบให้มากกว่าเวลาเริ่ม และตรวจนิยามฟอร์มเฉพาะฟอร์มที่เปิดใช้ ความจุถ้าระบุต้องเป็นจำนวนเต็มบวก ระบบใช้ความจุ Survey แยกเฉพาะโหมด Direct ส่วน Private และ Survey ที่ต้องลงทะเบียนก่อนมีเงื่อนไข Unique Field เพิ่มเติม สำหรับ Private ตัวตรวจยังคืนปัญหา `whitelist` เพราะ CSV Whitelist ในเบราว์เซอร์ยังรอเชื่อมกับการตรวจสิทธิ์ลงทะเบียน [ตัวตรวจข้อกำหนดก่อน Publish](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/publication.ts#L251-L347)
+ขั้น Publish ตรวจชื่องานและสถานที่ของทุกภาษาที่ตั้งไว้ ตรวจเวลาจบให้มากกว่าเวลาเริ่ม และตรวจนิยามฟอร์มเฉพาะฟอร์มที่เปิดใช้ ถ้าเปิด Survey ต้องระบุเวลาเปิดและปิดตามลำดับ และเวลาปิดต้องไม่ก่อนเวลาจบงาน ความจุถ้าระบุต้องเป็นจำนวนเต็มบวก ระบบใช้ความจุ Survey แยกเฉพาะโหมด Direct ส่วน Private และ Survey ที่ต้องลงทะเบียนก่อนมีเงื่อนไข Unique Field เพิ่มเติม สำหรับ Private ตัวตรวจยังคืนปัญหา `whitelist` เพราะ CSV Whitelist ในเบราว์เซอร์ยังรอเชื่อมกับการตรวจสิทธิ์ลงทะเบียน [ตัวตรวจข้อกำหนดก่อน Publish](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/publication.ts#L251-L347)
 
 ## Flow
 
 ```mermaid
 flowchart TD
-    Details["Details"] -->|บันทึก| Branding["Branding"]
-    Branding -->|บันทึก| Forms["Form Setup"]
-    Forms -->|บันทึก| Review["Preview & Publish"]
-    Review -->|ตรวจไม่ผ่าน| Error["แสดงข้อผิดพลาด"]
-    Review -->|ตรวจผ่านและเจ้าของยืนยัน| Save["เขียน snapshot"]
+    Details["Details"] -->|บันทึกสำเร็จ| Branding["Branding"]
+    Branding -->|บันทึกสำเร็จ| Forms["Form Setup"]
+    Forms -->|บันทึกสำเร็จ| Review["Preview & Publish"]
+    Review -->|เจ้าของกด Publish| Prepare["บันทึก Draft และ Branding แล้วตรวจข้อมูล"]
+    Prepare -->|ล้มเหลวหรือข้อมูลไม่พร้อม| Error["แสดงข้อผิดพลาด"]
+    Prepare -->|ผ่าน| Confirm["ขอให้เจ้าของยืนยัน"]
+    Confirm -->|ยกเลิก| Review
+    Confirm -->|ยืนยัน| Save["เขียน snapshot"]
     Save -->|ล้มเหลว| Error
-    Save -->|สำเร็จ| QR["เปิดหน้า QR"]
+    Save -->|สำเร็จ| QR["แสดงผลสำเร็จแล้วเปิดหน้า QR"]
 ```
 
-Form Setup อ่านข้อมูลสรุปจาก BFF และเปิด Builder ของฟอร์มที่ได้รับอนุญาต การเปลี่ยนหน้าใช้ฟังก์ชันที่เรียกตัวบันทึกก่อนนำทาง ถ้าบันทึกล้มเหลวจะค้างที่หน้าเดิม ในขั้น Publish หากผู้จัดยกเลิกการยืนยัน ระบบจะคงอยู่ที่หน้า Review และไม่มี snapshot ใหม่ [บันทึกก่อนนำทาง](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/draft.ts#L18-L24) · [Form Setup และทางเข้า Builder](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/EventFormsSetup.tsx#L20-L75) · [ทดสอบการยกเลิกและบันทึกล้มเหลว](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/tests/event-setup.cjs#L1860-L1895)
+Form Setup อ่านข้อมูลสรุปจาก BFF และเปิด Builder ของฟอร์มที่ได้รับอนุญาต การเปลี่ยนหน้าใช้ฟังก์ชันที่เรียกตัวบันทึกก่อนนำทาง ถ้าบันทึกล้มเหลวจะค้างที่หน้าเดิม เมื่อเจ้าของกด Publish ระบบบันทึก Draft และ Branding แล้วตรวจว่าข้อมูลฟอร์มพร้อมก่อนเปิดกล่องยืนยัน หากผู้จัดยกเลิก ระบบคงอยู่ที่หน้า Review โดยเก็บ Draft ที่บันทึกไว้แล้ว หลังเขียน snapshot สำเร็จ ระบบรอให้ปิดกล่องแจ้งผลก่อนเปิดหน้า QR [บันทึกก่อนนำทาง](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/draft.ts#L18-L24) · [Form Setup และทางเข้า Builder](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/EventFormsSetup.tsx#L20-L75) · [บันทึก ตรวจ และยืนยัน Publish](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/EventPublishPanel.tsx#L72-L143)
 
 ## Data Structure
 
@@ -45,6 +48,6 @@ Form Setup อ่านข้อมูลสรุปจาก BFF และเ�
 
 การเขียน snapshot ตรวจซ้ำว่าข้อมูลผ่านกติกาและยังไม่มี receipt เดิม จากนั้นจึงเขียนข้อมูลครบชุดครั้งเดียว เมื่อมี Web Locks ระบบใช้ lock เดียวคร่อมการตรวจและเขียน กรณีรองรับหลายภาษาใช้ snapshot เดียวสำหรับทุกภาษา [ขั้นตอนเขียนและกันการบันทึกซ้ำ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/publication.ts#L190-L235) · [ทดสอบการคง snapshot หลายภาษา](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/tests/event-setup.cjs#L2491-L2543)
 
-ในการนำเข้า CSV Whitelist ระบบหาแถวหัวตารางเพื่อระบุคอลัมน์ `Unique ID` แล้วใช้ `Set` จำอีเมลที่ใช้สิทธิ์แล้วและอีเมลที่รับเข้าในรอบนี้ ถ้าไฟล์มี `guest@example.com` และ `GUEST@example.com` การแปลงเป็นตัวพิมพ์เล็กทำให้ทั้งคู่ตรงกับคีย์เดียวกัน แถวที่ซ้ำจึงถูกนับในรายการผิดพลาด การยืนยันนำเข้าจะเตรียมรายการบนหน้าจอ และปุ่ม Save จึงเขียนลง LocalStorage [ตรวจรายการและกรองอีเมลซ้ำ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/whitelist.ts#L122-L186) · [การนำเข้าและบันทึกรายการ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/whitelist/EventWhitelistPanel.tsx#L108-L147)
+ในการนำเข้า CSV Whitelist ระบบข้ามแถวว่างระหว่างอ่าน CSV แล้วใช้แถวแรกที่อ่านได้เป็นหัวตารางเพื่อระบุคอลัมน์ `Unique ID` แล้วใช้ `Set` จำอีเมลที่ใช้สิทธิ์แล้วและอีเมลที่รับเข้าในรอบนี้ ถ้าไฟล์มี `guest@example.com` และ `GUEST@example.com` การแปลงเป็นตัวพิมพ์เล็กทำให้ทั้งคู่ตรงกับคีย์เดียวกัน แถวที่ซ้ำจึงถูกนับในรายการผิดพลาด การยืนยันนำเข้าจะเตรียมรายการบนหน้าจอ และปุ่ม Save จึงเขียนลง LocalStorage [อ่าน CSV และข้ามแถวว่าง](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/whitelist.ts#L80-L96) · [ตรวจรายการและกรองอีเมลซ้ำ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/whitelist.ts#L122-L186) · [การนำเข้าและบันทึกรายการ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/whitelist/EventWhitelistPanel.tsx#L108-L147)
 
 ดูต่อ [Branding](Branding) · [Registration Builder](Registration-Builder) · [Survey Builder](Survey-Builder) · [QR Code](QR-Code)

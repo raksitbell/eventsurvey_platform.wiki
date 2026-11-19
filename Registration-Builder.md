@@ -8,14 +8,18 @@
 
 ปุ่มบันทึกเลือก `POST /api/event/forms` เมื่อยังไม่มี Form ID และ `PUT /api/event/forms/[id]` เมื่อแก้ของเดิม BFF ตรวจ session สิทธิ์ตามประเภทฟอร์มและอีเวนต์ และโครงข้อมูลก่อนเรียกบริการ บริการแยกบันทึกหัวข้อฟอร์ม คำถาม ตัวเลือก และคำแปลลง Mock API [Builder เลือก POST หรือ PUT](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/components/event/form/FormBuilder.tsx#L558-L586) · [POST Handler](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/app/api/event/forms/route.ts#L58-L84) · [PUT Handler](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/app/api/event/forms/%5Bid%5D/route.ts#L79-L116) · [การเขียนรายการที่เกี่ยวข้อง](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/event/forms.ts#L1437-L1461)
 
+ถ้า PUT ตอบ `404`, `FORM_NOT_FOUND` หรือแจ้งว่ารหัสคำถามหรือตัวเลือกไม่ได้อยู่ในรายการแม่ Builder จะลอง POST ใหม่โดยส่ง payload ที่ตัดรหัสเดิมออก คำขอ POST ยังต้องผ่านกติกาฟอร์มประเภทเดียวกันของอีเวนต์ [ทางเดินเมื่อ PUT ไม่สำเร็จ](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/components/event/form/FormBuilder.tsx#L564-L595)
+
 ```mermaid
 flowchart TD
     A["ผู้ดูแลแก้ฟอร์มใน Builder"] --> B["Save ส่ง POST หรือ PUT"]
-    B --> C{"ผ่านการตรวจข้อมูลและสิทธิ์หรือไม่"}
-    C -->|ผ่าน| D["บริการบันทึก Form และรายการที่เกี่ยวข้อง"]
-    C -->|ไม่ผ่าน| E["แสดงข้อผิดพลาด"]
+    B --> C["BFF ตรวจข้อมูลและสิทธิ์ก่อนเรียกบริการบันทึก"]
+    C --> D{"บันทึกสำเร็จหรือไม่"}
     D -->|สำเร็จ| F["Builder รับ FormRecord และรหัสจากเซิร์ฟเวอร์"]
-    D -->|เขียนไม่สำเร็จ| G["บริการพยายามคืนสภาพแล้วส่งข้อผิดพลาด"]
+    D -->|มีข้อผิดพลาด| E{"เป็น PUT ที่เข้าเงื่อนไขลองใหม่หรือไม่"}
+    E -->|ใช่| H["ส่ง POST โดยตัดรหัสเดิมจาก payload"]
+    H --> C
+    E -->|ไม่ใช่| I["แสดงข้อผิดพลาด"]
 ```
 
 ## โครงสร้างข้อมูล
@@ -35,5 +39,7 @@ Builder ส่ง `Form` ที่มี `head.th` และ `head.en` พร้
 ตอนสร้าง payload Builder ใช้ตำแหน่งในรายการคำนวณ `display_order` ใหม่ เริ่มจาก 1 ที่ BFF ตัวตรวจเก็บลำดับที่พบแล้วใน `Set` หากพบลำดับเดิม เช่น คำถามสองข้อส่งลำดับ `1, 1` จะระบุตำแหน่งข้อหลังในผล validation ตัวตรวจยังเปิด `Set` ใหม่สำหรับลำดับตัวเลือกชุดอังกฤษของแต่ละคำถาม [การจัดลำดับจาก Builder](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/components/event/form/FormBuilder.tsx#L468-L508) · [ตัวตรวจลำดับซ้ำ](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/core/validation/forms.ts#L161-L208)
 
 ในการแก้ Draft บริการจับ snapshot ของฟอร์มและรายการที่เกี่ยวข้องก่อนเขียน หากเขียนได้บางส่วนแล้วเกิดข้อผิดพลาด บริการพยายามลบรายการที่เพิ่มเกินจาก snapshot และคืนค่ารายการเดิม นี่คือการชดเชยการเขียนทีละคำขอของ Mock API ผลการกู้คืนจึงขึ้นอยู่กับว่าคำขอชดเชยสำเร็จด้วยหรือไม่ [การเก็บ snapshot และทางเดินเมื่อผิดพลาด](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/event/forms.ts#L1464-L1513) · [การคืนรายการ](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/event/forms.ts#L1229-L1268) · [การรายงานเมื่อชดเชยไม่สำเร็จ](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/event/forms.ts#L1291-L1307)
+
+สำหรับการสร้างฟอร์มใหม่ บริการอาจเปิดแฟล็กประเภทฟอร์มบน Event ก่อนเขียนตัวฟอร์ม ถ้าการเขียนล้มเหลว ขั้นกู้คืนพยายามลบฟอร์มใหม่และรายการลูกที่เขียนไปแล้ว แฟล็กบน Event จึงอาจยังเป็น `true` [การอัปเดต Event และการเขียนฟอร์มใหม่](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/event/forms.ts#L1437-L1461) · [รายการที่ลบเมื่อสร้างฟอร์มไม่ครบ](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/event/forms.ts#L1271-L1289)
 
 อ่านต่อ [Survey Builder](Survey-Builder) · [Form Preview](Form-Preview) · [Schema Guide](Schema-DBML)

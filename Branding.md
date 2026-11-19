@@ -6,26 +6,30 @@
 
 | ค่า | การใช้บน Participant Screen |
 | --- | --- |
-| Primary | สีแถบส่วนหัวและสีตัวแทนของสื่อ |
-| Secondary | พื้นที่เนื้อหาและพื้นผิวของหน้าผู้เข้าร่วม |
-| Accent | สีเน้นและสีตั้งต้นสำหรับคำนวณลิงก์ที่อ่านได้ |
+| Primary | สีแถบส่วนหัวและพื้นหลังกรอบแบนเนอร์ |
+| Secondary | พื้นผิวเนื้อหาและส่วนท้าย เป็นสีเริ่มต้นของพื้นหลังแบบไล่สีด้วย |
+| Accent | สีตั้งต้นสำหรับคำนวณสีลิงก์และสีไอคอนของปุ่มควบคุมในโหมดสว่าง |
 
-ตัวเลือกสีรับค่า HEX หกหลัก เช่น `#FF0000` ช่อง HEX และชุดสีสำเร็จรูปเรียกตัวบันทึกชุดเดียวกัน เมื่อบันทึกล้มเหลว สีเดิมยังคงอยู่และตัวเลือกแสดงข้อผิดพลาด หลังมี receipt การเผยแพร่แล้ว ตัวแก้ไขปฏิเสธการเปลี่ยน Branding ในเบราว์เซอร์ [บทบาทสีใน Participant Screen](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/participant-colors.ts#L47-L60) · [การเลือกสีและจัดการบันทึกล้มเหลว](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/branding/BrandingColorPicker.tsx#L35-L47) · [ตรวจค่า HEX](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/branding/BrandingColorPicker.tsx#L122-L151) · [เงื่อนไขใน useEventBranding](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/hooks/useEventBranding.ts#L21-L51)
+ตัวเลือกสีรับค่า HEX หกหลัก เช่น `#FF0000` ช่อง HEX ที่กรอกครบและชุดสีสำเร็จรูปเรียกตัวบันทึกทันที เมื่อบันทึกล้มเหลว สีเดิมยังคงอยู่และตัวเลือกแสดงข้อผิดพลาด หลังมี receipt การเผยแพร่แล้ว ตัวแก้ไขปฏิเสธการเปลี่ยน Branding ในเบราว์เซอร์ [การใช้สีในเนื้อหาและกรอบแบนเนอร์](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/participant/ParticipantEventContent.tsx#L35-L80) · [สีส่วนหัว](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/participant/ParticipantHeader.tsx#L35-L36) · [สีส่วนท้าย](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/participant/ParticipantFooter.tsx#L12-L15) · [การตรวจและบันทึกค่าสี](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/branding/BrandingColorPicker.tsx#L122-L151) · [เงื่อนไขใน useEventBranding](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/hooks/useEventBranding.ts#L21-L51)
 
 ## Flow
 
 ```mermaid
 flowchart TD
-    Start["ผู้จัดแก้ Branding"] --> Color["แปลงสีที่เลือกเป็น HEX"]
-    Start --> Media["เปิดไฟล์และตรวจรูป"]
-    Media --> Ready["เตรียม Data URL"]
-    Color --> Store{"ตรวจสคีมาและบันทึกได้?"}
-    Ready --> Store
+    Start["ผู้จัดแก้ Branding"] --> Color["เลือกค่า HEX ที่ใช้ได้"]
+    Start --> Banner["เลือกแบนเนอร์และยืนยันตำแหน่งครอป"]
+    Start --> Identity["เตรียมรูปโลโก้หรือ Wordmark"]
+    Banner -->|ตรวจรูปผ่าน| Store{"ตรวจสคีมาและบันทึกได้?"}
+    Identity -->|ยืนยันรูป| Draft["เก็บรูปในร่างของกล่อง Branding"]
+    Banner -->|ตรวจรูปไม่ผ่าน| Error
+    Identity -->|เตรียมรูปไม่สำเร็จ| Error
+    Draft -->|บันทึก Branding| Store
+    Color --> Store
     Store -->|ได้| Preview["อัปเดตค่าและ Preview"]
     Store -->|ไม่ได้| Error["แสดงข้อผิดพลาดและคงค่าเดิม"]
 ```
 
-รูปต้องอยู่ในประเภทที่รองรับและมีขนาดน้อยกว่า 10 MiB เบราว์เซอร์ต้องเปิดรูปได้ และ banner ต้องผ่านขนาดขั้นต่ำของรูปแบบที่เลือก สำหรับ JPEG และ PNG ที่ใหญ่เกินเกณฑ์ปรับภาพ ระบบลองลดขนาดโดยรักษาสัดส่วนและเก็บไฟล์ที่เล็กกว่า ก่อนแปลงเป็น Data URL ระบบตรวจว่าข้อมูลภาพที่จะบันทึกมีขนาดไม่เกิน 1 MiB [ชนิดและขนาดไฟล์ที่รับ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/utils/image-upload.ts#L1-L42) · [การย่อภาพ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/utils/image-upload.ts#L197-L239) · [ตรวจรูปและสร้าง Data URL](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/utils/image-upload.ts#L244-L277)
+แบนเนอร์ในหน้าตั้งค่าสื่อบันทึกเมื่อยืนยันตำแหน่งครอป ส่วนรูปโลโก้หรือ Wordmark ที่ยืนยันจากกล่องอัปโหลดจะอยู่ในร่างของกล่อง Branding จนกดบันทึก Branding รูปต้องอยู่ในประเภทที่รองรับและมีขนาดน้อยกว่า 10 MiB เบราว์เซอร์ต้องเปิดรูปได้ และแบนเนอร์ต้องผ่านขนาดขั้นต่ำของรูปแบบที่เลือก เมื่อเปิดการปรับภาพสำหรับ JPEG หรือ PNG ที่ใหญ่เกินเกณฑ์ ระบบลองลดขนาดโดยรักษาสัดส่วนและเก็บไฟล์ที่เล็กกว่า ก่อนแปลงเป็น Data URL ระบบตรวจว่าข้อมูลภาพที่จะบันทึกมีขนาดไม่เกิน 1 MiB [บันทึกเมื่อยืนยันแบนเนอร์](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/branding/BannerCropDialog.tsx#L91-L115) · [การบันทึกแบนเนอร์และรูปแบบ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/branding/SetupMediaPanel.tsx#L140-L159) · [ร่างรูปแล้วบันทึก Branding](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/branding/SetupBrandingDialog.tsx#L83-L116) · [ตรวจไฟล์ ย่อรูป และสร้าง Data URL](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/utils/image-upload.ts#L244-L277)
 
 ## Data Structure
 

@@ -2,15 +2,17 @@
 
 สมมติผู้ช่วยงานสัมมนามีหน้าที่แก้แบบลงทะเบียน ดูแบบสอบถาม และไม่มีสิทธิ์ส่งออกคำตอบ การกำหนดขอบเขตผ่านบทบาทแบบนี้เรียกว่า **Role-Based Access Control (RBAC)** หน้านี้อ้างสาขา `feature/event-setup` commit `e38704a` ซึ่งมีเมทริกซ์สิทธิ์ของทีมและตัวอย่างการตรวจสิทธิ์ที่ BFF [ชนิดข้อมูลเมทริกซ์สิทธิ์](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/types/event/permissions.ts#L3-L26) · [ตัวตรวจสิทธิ์ของฟอร์มและ Event](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/auth/api-guard.ts#L90-L140)
 
-## กติกา
+## ระดับในเมทริกซ์และสิทธิ์ของ API
 
 | ระดับในเมทริกซ์ | ความหมาย |
 | --- | --- |
 | `restricted` | จำกัดการเข้าถึงโมดูล |
-| `view_only` | ดูได้โดยไม่แก้ไข |
+| `view_only` | ระดับอ่านอย่างเดียวในเมทริกซ์ โดยแต่ละ API ตรวจสิทธิ์ตามกติกาของเส้นทางนั้น |
 | `can_edit` | ดูและแก้ไขได้เมื่อผ่านเงื่อนไขของ API ที่เรียก |
 
 เมทริกซ์มีระดับสำหรับ Event, Registration, Survey และ Dashboard กับตัวเลือกดูคำตอบ จัดการคำตอบ และส่งออก เมื่ออ่านเมทริกซ์จากบทบาทที่กำหนดเอง การจัดการคำตอบต้องเปิดดูคำตอบด้วย บริการรายงานกำหนดสิทธิ์ส่งออกจากทั้ง `canViewSubmissions` และ `canExport` [การอ่านเมทริกซ์](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/auth/event-permissions.ts#L39-L69) · [ขอบเขตรายงาน](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/services/event/dashboard-access.ts#L45-L58)
+
+ใน commit นี้ API รายการและรายละเอียดฟอร์มยังต้องมีรหัสจัดการฟอร์มตามประเภท แม้เมทริกซ์ระบุ `view_only` การเปิด Dashboard ต้องมี `manage_dashboard` และสถานะอีเวนต์ที่ Dashboard รองรับ [API รายการฟอร์ม](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/app/api/event/forms/route.ts#L17-L45) · [API รายละเอียดฟอร์ม](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/app/api/event/forms/%5Bid%5D/route.ts#L49-L67) · [กติกาเข้า Dashboard](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/dashboard-policy.ts#L3-L15)
 
 ## ลำดับตรวจสิทธิ์เมื่อสร้างฟอร์ม
 
@@ -18,8 +20,9 @@
 flowchart TD
     A["ส่งคำขอสร้าง Form"] --> B{"ตรวจ session และตัวตน"}
     B -->|ไม่ผ่าน| X["ปฏิเสธคำขอ"]
-    B -->|ผ่าน| C["ตรวจ payload และประเภทฟอร์ม"]
-    C --> D{"บัญชี active และอยู่ในอีเวนต์นี้หรือไม่"}
+    B -->|ผ่าน| C{"JSON และข้อมูลฟอร์มผ่านการตรวจ?"}
+    C -->|ไม่ผ่าน| Y["ตอบ 400"]
+    C -->|ผ่าน| D{"บัญชี active และอยู่ในอีเวนต์ที่ขอ?"}
     D -->|ไม่ใช่| X
     D -->|ใช่| E{"Role มี permission code สำหรับฟอร์มหรือไม่"}
     E -->|ไม่มี| X

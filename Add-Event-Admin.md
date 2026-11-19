@@ -18,16 +18,17 @@ flowchart TD
     A["เลือกผู้ดูแลใน Create Event"] --> B{"ใช้บัญชีเดิมหรือเชิญใหม่"}
     B -->|เดิม| C["ตรวจว่าบัญชี active และยังไม่มีงาน"]
     B -->|ใหม่| D["ตรวจอีเมลและสร้างบัญชี invited"]
-    C --> E["สร้าง Event Admin Role แล้วผูกบัญชี"]
+    C --> E["สร้างอีเวนต์และ Event Admin Role แล้วผูกบัญชี"]
     D --> E
     E --> F{"เป็นบัญชีใหม่หรือไม่"}
-    F -->|บัญชีเดิม| G["คืน Event และบัญชีที่ผูกแล้ว"]
+    F -->|บัญชีเดิม| G["ตอบ 201 พร้อม impersonateUserId"]
+    G --> K["หน้าเว็บลองเข้า workspace ในฐานะบัญชีเดิม"]
     F -->|บัญชีใหม่| H["พยายามส่งลิงก์ตั้งรหัสผ่าน"]
-    H -->|ส่งสำเร็จ| I["ผู้ได้รับเชิญตั้งรหัสผ่านและเป็น active"]
-    H -->|ส่งไม่สำเร็จ| J["คืนผลสร้างพร้อม inviteSent เป็น false"]
+    H --> I["ตอบ 201 พร้อมผลการส่งใน inviteSent"]
+    I -->|ผู้ใช้เปิดลิงก์และตั้งรหัสผ่านสำเร็จ| J["เปลี่ยนบัญชีเป็น active"]
 ```
 
-จุดที่ทั้งสองทางมาบรรจบคือการสร้าง Role ชื่อ `Event Admin` ของงานนั้น พร้อมรายการ `role_permissions` แล้วเขียน `event_id` และ `role_id` ลงในบัญชี ในโหมดใหม่ ระบบจะพยายามส่งอีเมลหลังบันทึกข้อมูลแล้ว บริการตั้งรหัสผ่านยอมรับบัญชีสถานะ `invited` ที่ผ่านการตรวจลิงก์ และเปลี่ยนเป็น `active` เมื่อบันทึกสำเร็จ [การสร้าง Role](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/admin/events.ts#L344-L372) · [การผูกและส่งคำเชิญ](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/admin/events.ts#L497-L531) · [การตรวจคำเชิญและเปิดใช้บัญชี](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/auth/setup-password.ts#L13-L56)
+ทั้งสองทางสร้าง Role ชื่อ `Event Admin` พร้อมรายการ `role_permissions` แล้วเขียน `event_id` และ `role_id` ลงในบัญชี สำหรับบัญชีเดิม หน้าเว็บใช้ `impersonateUserId` เพื่อขอเข้า workspace ในฐานะบัญชีนั้น หากไม่สำเร็จจะแจ้งเตือนและกลับหน้ารายการอีเวนต์ สำหรับบัญชีใหม่ ผล `inviteSent` บอกผลการส่งอีเมล บัญชีจะยังเป็น `invited` จนผู้ได้รับเชิญใช้ลิงก์ที่ผ่านการตรวจและบันทึกรหัสผ่านสำเร็จ [การสร้าง Role](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/admin/events.ts#L344-L372) · [การผูกและส่งคำเชิญ](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/admin/events.ts#L497-L531) · [ทางแยกบนหน้าเว็บ](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/components/admin/events/CreateEventForm.tsx#L103-L143) · [การตรวจคำเชิญและเปิดใช้บัญชี](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/auth/setup-password.ts#L13-L56)
 
 ## ตัวอย่างการตัดสินใจ
 

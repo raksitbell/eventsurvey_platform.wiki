@@ -4,9 +4,11 @@
 
 ## Logic
 
+หน้า QR แสดงสรุปเมื่อมี receipt ในเบราว์เซอร์หรืออีเวนต์ฝั่งเซิร์ฟเวอร์เป็น `open` หรือ `closed` ส่วนข้อมูลลิงก์จริงโหลดแยกสำหรับเจ้าของอีเวนต์ [เงื่อนไขแสดงหน้าและส่วนลิงก์](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/qr/PublishedQrPanel.tsx#L283-L320)
+
 บริการแชร์ใช้ผู้ใช้จาก session ตรวจว่าบัญชียังใช้งานอยู่ เป็น `event_owner` และมีอีเวนต์ที่ได้รับมอบหมาย จากนั้นตรวจว่าอีเวนต์ฝั่งเซิร์ฟเวอร์อยู่ในสถานะ `open` หรือ `closed` และ slug ตรงกับอีเวนต์สาธารณะรายการเดียว Receipt จาก [Event Setup](Event-Setup) อยู่ใน LocalStorage ส่วนบริการแชร์อ่านอีเวนต์ที่ได้รับมอบหมายจาก Mock API [กติกาสถานะและการค้นหา slug](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/services/event/public-event.ts#L41-L57) · [การตรวจเจ้าของและโหลดอีเวนต์ที่ได้รับมอบหมาย](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/services/event/public-event.ts#L212-L257)
 
-ระบบคืนลิงก์ฟอร์มเมื่อเปิดฟอร์มชนิดนั้นและพบนิยามฟอร์มที่เข้าเกณฑ์ เช่น มีชื่อและมีคำถามอย่างน้อยหนึ่งข้อ Registration แบบ Private และ Survey ที่ต้องลงทะเบียนก่อนยังรอระบบตรวจสิทธิ์ผู้เข้าร่วม จึงไม่มีลิงก์ฟอร์มในผลลัพธ์ชุดนี้ การมีลิงก์ฟอร์มหมายถึงแชร์ปลายทางได้ ส่วนสถานะรับคำตอบตรวจอีกครั้งเมื่อเปิดหน้า Participant [ตรวจเงื่อนไขก่อนให้ลิงก์ฟอร์ม](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/services/event/public-event.ts#L60-L103) · [สถานะฟอร์มเมื่อเปิดปลายทาง](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/services/event/public-event.ts#L275-L312)
+ระบบคืนลิงก์ฟอร์มเมื่อเปิดฟอร์มชนิดนั้นและพบฟอร์มที่ยังใช้งานอยู่เพียงรายการเดียว สถานะต้องอยู่ในกลุ่มที่แชร์ได้ และฟอร์มต้องมีชื่อกับคำถามอย่างน้อยหนึ่งข้อ Registration แบบ Private และ Survey ที่ต้องลงทะเบียนก่อนยังรอระบบตรวจสิทธิ์ผู้เข้าร่วม จึงไม่มีลิงก์ฟอร์มในผลลัพธ์ชุดนี้ ลิงก์ของฟอร์มที่ Scheduled หรือ Closed อาจแชร์ได้ โดยหน้า Participant จะตรวจสถานะรับคำตอบอีกครั้งเมื่อเปิดปลายทาง [สถานะที่แชร์ได้](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/services/event/public-event.ts#L32-L39) · [ตรวจเงื่อนไขก่อนให้ลิงก์ฟอร์ม](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/services/event/public-event.ts#L60-L103) · [สถานะฟอร์มเมื่อเปิดปลายทาง](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/services/event/public-event.ts#L275-L312)
 
 ## Flow
 
@@ -19,14 +21,19 @@ sequenceDiagram
     U->>P: เปิดหน้าแชร์
     P->>B: ขอ share-links
     B->>M: ตรวจบัญชี อีเวนต์ และฟอร์ม
-    B-->>P: URL และช่วงเวลาที่แชร์ได้
-    U->>P: ดาวน์โหลด QR ของฟอร์ม
-    P->>B: ขอภาพตามชนิดฟอร์ม
-    B->>M: ตรวจความพร้อมของ URL อีกครั้ง
-    B-->>P: PNG หรือสถานะข้อผิดพลาด
+    B-->>P: URL และช่วงเวลา หรือไม่มีข้อมูลแชร์
+    opt มีลิงก์ของฟอร์ม
+        P->>B: ขอภาพ QR เพื่อแสดง
+        B->>M: ตรวจลิงก์อีกครั้ง
+        B-->>P: PNG หรือข้อผิดพลาด
+        U->>P: กดดาวน์โหลด QR
+        P->>B: ขอภาพซ้ำพร้อม download=1
+        B->>M: ตรวจลิงก์อีกครั้ง
+        B-->>P: PNG สำหรับดาวน์โหลด หรือข้อผิดพลาด
+    end
 ```
 
-ปลายทาง `GET /api/event/share-links/qr` รับ `kind` เป็น `registration` หรือ `survey` ถ้าชนิดฟอร์มผิด ตอบ 400 ถ้าไม่มี URL ที่แชร์ได้ ตอบ 404 และถ้าบัญชีขาดสิทธิ์ ตอบ 403 เมื่อขอด้วย `download=1` ระบบเพิ่ม header สำหรับดาวน์โหลดไฟล์ [API รายการลิงก์](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/app/api/event/share-links/route.ts#L8-L24) · [API ภาพ QR และผลลัพธ์ข้อผิดพลาด](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/app/api/event/share-links/qr/route.ts#L10-L44)
+หน้าแชร์สร้างการ์ดเฉพาะฟอร์มที่มี URL และขอภาพ QR สำหรับแสดงในแต่ละการ์ด ปลายทาง `GET /api/event/share-links/qr` ตรวจ session และบทบาทก่อนอ่าน `kind` จากนั้นตอบ 400 เมื่อชนิดฟอร์มผิด ตอบ 404 เมื่อไม่มี URL ที่แชร์ได้ และตอบ 403 เมื่อบัญชีขาดสิทธิ์ หากบริการสร้างภาพหรือโหลดข้อมูลล้มเหลวภายในขั้นนี้จะตอบ 502 เมื่อขอด้วย `download=1` ระบบเพิ่ม header สำหรับดาวน์โหลดไฟล์ [แสดงการ์ดเฉพาะฟอร์มที่มีลิงก์](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/qr/PublishedQrPanel.tsx#L252-L275) · [ขอภาพสำหรับแสดงและดาวน์โหลด](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/qr/PublishedQrPanel.tsx#L117-L172) · [API ภาพ QR และผลลัพธ์ข้อผิดพลาด](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/app/api/event/share-links/qr/route.ts#L10-L44)
 
 ## Data Structure
 
@@ -34,7 +41,7 @@ sequenceDiagram
 
 ## Algorithm
 
-1. อ่าน origin จาก `APP_URL` หรือ `NEXT_PUBLIC_APP_URL` ตรวจรูปแบบและใช้ HTTPS เป็นหลัก โดยอนุญาต HTTP แบบ loopback ใน development
+1. อ่าน origin จาก `APP_URL` และใช้ `NEXT_PUBLIC_APP_URL` เมื่อไม่ได้กำหนดค่าแรก ตรวจรูปแบบและใช้ HTTPS เป็นหลัก โดยอนุญาต HTTP แบบ loopback ใน development
 2. สร้าง path จาก slug ที่ผ่านการตรวจ เช่น `data-workshop` ได้ `/event/data-workshop/register` สำหรับ Registration แล้วประกอบกับ origin ด้วย `new URL()`
 3. ส่ง URL ที่ได้ให้ไลบรารี `qrcode` ซึ่งตั้งค่าแก้ข้อผิดพลาดระดับ `M` มีขอบภาพ 4 หน่วย และใช้สเกล 12 สำหรับ PNG กับสเกล 6 สำหรับ Data URL
 

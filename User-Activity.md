@@ -18,7 +18,9 @@ flowchart TD
     A{"เปิดหน้า Activity จากพื้นที่ใด"}
     A -->|Platform| B["โหลดกิจกรรมตัวอย่างทั้งหมด"]
     A -->|Workspace| C["อ่านอีเวนต์ที่ได้รับมอบหมาย"]
-    C --> D["เลือก fixture ให้ตรงกับ workspace"]
+    C --> M{"มี workspace ที่โหลดสำเร็จ?"}
+    M -->|มี| D["ใช้กิจกรรมของอีเวนต์หรือ fixture สำรอง"]
+    M -->|ไม่มีหรือโหลดไม่สำเร็จ| X["แสดงข้อความตามสถานะ workspace"]
     B --> E["สรุปยอดตามขอบเขตอีเวนต์"]
     D --> E
     B --> F["กรองและเรียงรายการ"]
@@ -26,7 +28,7 @@ flowchart TD
     F --> G["ตัดช่วงของหน้าปัจจุบัน"]
 ```
 
-การ์ดสรุปนับจากขอบเขตอีเวนต์ที่เลือก ตารางใช้ผลหลังกรองทั้งหมด และจะกลับหน้าแรกทุกครั้งที่แก้ตัวกรอง เมื่อเปิดโปรไฟล์ ระบบใช้กิจกรรมจากขอบเขตเดียวกับที่กำลังดู [ขอบเขต ตัวกรอง และการแบ่งหน้า](https://github.com/raksitbell/eventsurvey_platform/blob/f9912881671829120db273138b29de9306b3e765/src/components/activity/UserActivityPage.tsx#L55-L83) · [ข้อมูลการ์ดสรุป](https://github.com/raksitbell/eventsurvey_platform/blob/f9912881671829120db273138b29de9306b3e765/src/components/activity/UserActivityPage.tsx#L105-L111) · [ขอบเขตโปรไฟล์](https://github.com/raksitbell/eventsurvey_platform/blob/f9912881671829120db273138b29de9306b3e765/src/components/activity/UserActivityPage.tsx#L158-L165)
+การ์ดสรุปนับจากขอบเขตอีเวนต์ที่เลือก ส่วนตารางใช้ทุกตัวกรองและกลับหน้าแรกเมื่อเปลี่ยนตัวกรอง เมื่อเปิดโปรไฟล์ ระบบเริ่มจากขอบเขตอีเวนต์เดียวกับการ์ดสรุป แล้วเลือกกิจกรรมตาม ID ของผู้ดำเนินการ จึงยังแสดงกิจกรรมของบุคคลนั้นในอีเวนต์ได้แม้ตารางกำลังกรองเดือนหรือประเภทกิจกรรม [เงื่อนไขแสดงหน้า Workspace](https://github.com/raksitbell/eventsurvey_platform/blob/f9912881671829120db273138b29de9306b3e765/src/components/event/setup/EventSetupBoundary.tsx#L19-L49) · [ขอบเขต ตัวกรอง และการแบ่งหน้า](https://github.com/raksitbell/eventsurvey_platform/blob/f9912881671829120db273138b29de9306b3e765/src/components/activity/UserActivityPage.tsx#L55-L83) · [ขอบเขตโปรไฟล์](https://github.com/raksitbell/eventsurvey_platform/blob/f9912881671829120db273138b29de9306b3e765/src/components/activity/UserActivityPage.tsx#L158-L165) · [การเลือกกิจกรรมของผู้ดำเนินการ](https://github.com/raksitbell/eventsurvey_platform/blob/f9912881671829120db273138b29de9306b3e765/src/components/activity/ActivityProfileDialog.tsx#L35-L48)
 
 ## โครงสร้างข้อมูล
 

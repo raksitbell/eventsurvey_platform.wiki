@@ -9,13 +9,16 @@ Preview แสดงข้อความภาษาไทยเป็นค่
 ```mermaid
 flowchart TD
     A["Builder ส่งโครงฟอร์มปัจจุบันให้ Preview"] --> B["ผู้ดูแลกรอกคำตอบทดลอง"]
-    B --> C["ตรวจแต่ละคำถาม"]
+    B -->|กดส่ง| C["ตรวจแต่ละคำถาม"]
     C --> D{"มีข้อผิดพลาดหรือไม่"}
     D -->|มี| E["แสดงข้อผิดพลาดและเลื่อนไปข้อแรก"]
     E --> B
     D -->|ไม่มี| F["แสดงผลส่งแบบจำลอง"]
-    F -->|ลองอีกครั้ง| B
+    F -->|ลองอีกครั้ง| G["ล้างคำตอบและข้อผิดพลาด คงค่าที่ใช้ตรวจซ้ำ"]
+    G --> B
 ```
+
+Preview ตรวจอีเมลจากการมีอักขระ `@` ส่วนคำถามตัวเลขจะแปลงค่าก่อนเทียบขอบเขตที่ตั้งไว้ การแก้คำตอบอีเมล ตัวเลข หรือ Unique Field ที่เป็นสตริงและมีค่า จะเรียกตัวตรวจทันทีด้วย [เงื่อนไขอีเมลและตัวเลข](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/components/event/form/FormPreview/FormPreview.tsx#L96-L128) · [การตรวจระหว่างกรอก](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/components/event/form/FormPreview/FormPreview.tsx#L134-L166)
 
 ## โครงสร้างข้อมูล
 

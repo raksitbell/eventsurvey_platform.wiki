@@ -9,7 +9,7 @@
 | อีเวนต์ ฟอร์มลงทะเบียน และ Survey ที่เปิดอยู่ | นับรายการสถานะ `open` โดยตัดฟอร์มที่มี `deleted_at` ออกก่อน |
 | ผู้ใช้ที่ใช้งานอยู่ | ตัดบัญชีที่มี `removed_at` ออก แล้วนับบัญชีสถานะ `active` |
 | อีเวนต์ที่ได้คำตอบมากที่สุด | นับแถว Submission สถานะ `submitted` ที่จับคู่กับฟอร์มซึ่งยังไม่ถูกลบ เรียงจากมากไปน้อยและเลือกสูงสุด 5 อีเวนต์ที่มียอดมากกว่า 0 |
-| Recent Activity | เรียงอีเวนต์ตาม `updated_at` และเลือก 8 รายการล่าสุด ประวัติรายผู้ดำเนินการอยู่ในหน้า [User Activity](User-Activity) |
+| Recent Activity | เรียงอีเวนต์ตาม `updated_at` และเลือกสูงสุด 8 รายการ โดยสร้างป้ายจากสถานะอีเวนต์ ส่วน [User Activity](User-Activity) ในสาขาเฉพาะใช้ชุดกิจกรรมจำลองแยกต่างหาก |
 
 [ตัวกรองและตัวนับ](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/admin/overview.ts#L109-L139) · [ค่าคงที่ Top Events](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/admin/overview.ts#L22-L25) · [Recent Activity และ Metrics](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/admin/overview.ts#L184-L217)
 
@@ -17,15 +17,16 @@
 
 ```mermaid
 flowchart TD
-    A["Platform Admin เปิด Overview"] --> B["BFF ตรวจ session และเลือกภาษา"]
-    B --> C["อ่าน Users, Events, Forms, Submissions และคำแปลพร้อมกัน"]
+    A["หน้า Overview ขอข้อมูลพร้อมภาษา"] --> B{"ผ่านการตรวจ session ของ Platform Admin?"}
+    B -->|ไม่ผ่าน| X["หยุดคำขอและตอบข้อผิดพลาด"]
+    B -->|ผ่าน| C["เลือกภาษาและอ่านข้อมูลจาก Mock API พร้อมกัน"]
     C --> D{"อ่านข้อมูลหลักครบหรือไม่"}
     D -->|ครบ| E["จับคู่รหัส กรอง นับ และจัดอันดับ"]
     D -->|ไม่ครบ| F["BFF ตอบ 502"]
     E --> G["ส่ง Metrics และข้อมูลกราฟให้หน้า Overview"]
 ```
 
-ข้อมูลหลักคือ Users, Events, Forms และ Submissions ถ้าชุดใดอ่านไม่ได้ BFF ตอบ `502` เพื่อให้หน้าจอแยกความผิดพลาดออกจากข้อมูลว่างที่อ่านสำเร็จ ส่วนชื่ออีเวนต์ใช้คำแปลที่หาได้หรือแสดง slug [การโหลดข้อมูลและเงื่อนไขข้อผิดพลาด](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/admin/overview.ts#L85-L111) · [ชื่ออีเวนต์](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/admin/overview.ts#L131-L140) · [การตอบกลับ API](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/app/api/admin/overview/route.ts#L7-L20)
+ข้อมูลหลักคือ Users, Events, Forms และ Submissions ถ้าชุดใดอ่านไม่ได้ BFF ตอบ `502` เพื่อให้หน้าจอแยกความผิดพลาดออกจากข้อมูลว่างที่อ่านสำเร็จ บริการอ่านคำแปลพร้อมกันด้วย หากอ่านคำแปลไม่ได้หรือไม่มีชื่อของอีเวนต์ จะใช้ slug [คำขอจากหน้า Overview](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/components/admin/overview/PlatformOverview.tsx#L29-L60) · [การโหลดข้อมูลและเงื่อนไขข้อผิดพลาด](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/admin/overview.ts#L85-L111) · [ชื่ออีเวนต์](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/services/admin/overview.ts#L131-L140) · [การตอบกลับ API](https://github.com/raksitbell/eventsurvey_platform/blob/b0e029640e4821fd742713c83f4f948ff01253df/src/app/api/admin/overview/route.ts#L7-L20)
 
 ## โครงสร้างข้อมูลและวิธีคำนวณ
 
