@@ -34,6 +34,7 @@
 
 **เอกสารอ้างอิง**
 
+- [Retrospective · 20 พ.ย. 2026](Retrospective-2026-11-20)
 - [Team Responsibilities](Team-Responsibilities)
 - [Schema Guide](Schema-DBML)
 - [Dashboard Architecture](Event-Dashboard-and-Reporting)

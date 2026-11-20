@@ -1,53 +1,44 @@
 # Event Setup
 
-เจ้าของอีเวนต์เปิด `/event/details` เพื่อกำหนดรายละเอียดงาน เลือกว่าจะเปิดฟอร์มใด และตรวจสิ่งที่ผู้เข้าร่วมจะเห็น ขั้นตอนนี้อ้างอิงสาขา `feature/event-setup` ที่ commit `e38704a` การกด Publish สำเร็จในหน้านี้สร้างสำเนาการตั้งค่าในเบราว์เซอร์ ส่วนสถานะอีเวนต์ของเซิร์ฟเวอร์ยังมาจาก workspace API [ขั้นตอน Publish](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/EventPublishPanel.tsx#L79-L145) · [การนำข้อมูลในเครื่องมาประกอบ workspace](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/workspace.ts#L15-L38)
+เมื่อเจ้าของอีเวนต์แก้ชื่องานแล้วกด Publish มีข้อมูลสองฉบับให้ตามรอย คือ **draft** ที่แก้ต่อได้ และ **publication snapshot** ที่เซิร์ฟเวอร์ใช้ให้บริการผู้เข้าร่วม ทั้ง `main@efdb0e5` และ `dev@08885a8` บันทึกสองฉบับนี้กับอีเวนต์ใน Mock API โดยเข้ารหัสข้อมูล Setup ก่อนเขียน ส่วนร่างเก่าจากเบราว์เซอร์มีไว้ให้ผู้ใช้ยืนยันการกู้คืน [การเก็บ Setup](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/services/event/setup.ts#L70-L79) · [การเข้ารหัส](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/core/event/setup-storage.ts#L18-L32) · [เทสต์กู้ร่างและใบยืนยันการเผยแพร่เดิม](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/tests/event-setup-api.cjs#L175-L192)
 
-## Logic
+## จาก Details ถึง Publish
 
-การตั้งค่าสิทธิ์เข้าถึงอีเวนต์ (`isPrivate`) และการตั้งค่าผู้มีสิทธิ์ตอบ Survey (`surveyAccess`) เป็นคนละฟิลด์ ฟังก์ชัน `normalizeEventAccess()` ประเมินเฉพาะฟอร์มที่เปิดและวิธีเข้าถึง Survey ตามกติกานี้ [ฟังก์ชัน normalizeEventAccess](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/access.ts#L1-L15) · [โครง Draft](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/draft.ts#L27-L56)
-
-| Registration | Survey | ค่า `surveyAccess` หลังปรับ |
-| --- | --- | --- |
-| เปิดหรือปิด | ปิด | `null` |
-| ปิด | เปิด | `public` หรือ Direct |
-| เปิด | เปิด | `registered_only` ถ้าเลือกให้ลงทะเบียนก่อน กรณีอื่นเป็น `public` |
-
-ขั้น Publish ตรวจชื่องานและสถานที่ของทุกภาษาที่ตั้งไว้ ตรวจเวลาจบให้มากกว่าเวลาเริ่ม และตรวจนิยามฟอร์มเฉพาะฟอร์มที่เปิดใช้ ถ้าเปิด Survey ต้องระบุเวลาเปิดและปิดตามลำดับ และเวลาปิดต้องไม่ก่อนเวลาจบงาน ความจุถ้าระบุต้องเป็นจำนวนเต็มบวก ระบบใช้ความจุ Survey แยกเฉพาะโหมด Direct ส่วน Private และ Survey ที่ต้องลงทะเบียนก่อนมีเงื่อนไข Unique Field เพิ่มเติม สำหรับ Private ตัวตรวจยังคืนปัญหา `whitelist` เพราะ CSV Whitelist ในเบราว์เซอร์ยังรอเชื่อมกับการตรวจสิทธิ์ลงทะเบียน [ตัวตรวจข้อกำหนดก่อน Publish](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/publication.ts#L251-L347)
-
-## Flow
+ใน `/event/details` ผู้จัดแก้ข้อมูลและสื่อของงานได้ในหน้าเดียว ปุ่มไปต่อจะตรวจชื่อและสถานที่ของทุกภาษาที่เปิดใช้ รวมถึงลำดับวันเริ่มและสิ้นสุด เมื่อข้อมูลครบจึงบันทึก draft และ Branding ก่อนเปิดหน้า Publish ผู้จัดยังเปิด Whitelist และ Builder ตามสิทธิ์ได้จาก Details ส่วนหน้า Form Setup เปิด Builder ของ Registration และ Survey ได้เช่นกัน [การบันทึก Details](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/components/event/setup/EventDetailsForm.tsx#L51-L62) · [การตรวจและนำทาง](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/components/event/setup/EventDetailsForm.tsx#L88-L97) · [ทางเข้า Whitelist และ Builder](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/components/event/setup/EventDetailsForm.tsx#L129-L146) · [Form Setup](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/components/event/setup/EventFormsSetup.tsx#L34-L85)
 
 ```mermaid
 flowchart TD
-    Details["Details"] -->|บันทึกสำเร็จ| Branding["Branding"]
-    Branding -->|บันทึกสำเร็จ| Forms["Form Setup"]
-    Forms -->|บันทึกสำเร็จ| Review["Preview & Publish"]
-    Review -->|เจ้าของกด Publish| Prepare["บันทึก Draft และ Branding แล้วตรวจข้อมูล"]
-    Prepare -->|ล้มเหลวหรือข้อมูลไม่พร้อม| Error["แสดงข้อผิดพลาด"]
-    Prepare -->|ผ่าน| Confirm["ขอให้เจ้าของยืนยัน"]
-    Confirm -->|ยกเลิก| Review
-    Confirm -->|ยืนยัน| Save["เขียน snapshot"]
-    Save -->|ล้มเหลว| Error
-    Save -->|สำเร็จ| QR["แสดงผลสำเร็จแล้วเปิดหน้า QR"]
+    Start["เจ้าของกด Publish"] --> Save{"บันทึกร่างและ Branding สำเร็จ?"}
+    Save -->|สำเร็จ| Confirm{"ยืนยันการเผยแพร่?"}
+    Save -->|ล้มเหลว| Fix["คงอยู่ที่หน้าเดิมและแสดงสาเหตุ"]
+    Confirm -->|ยกเลิก| Review["กลับไปตรวจ Preview"]
+    Confirm -->|ยืนยัน| API["ส่ง eventId, revision และภาษาให้เซิร์ฟเวอร์"]
+    API --> Gate{"สิทธิ์ สถานะ revision และข้อมูลพร้อม?"}
+    Gate -->|ไม่ผ่าน| Fix
+    Gate -->|ผ่าน| Write["เขียน snapshot และสถานะอีเวนต์"]
+    Write -->|เขียนสำเร็จ| Success["แสดงผลสำเร็จและเปิดหน้า QR ได้"]
+    Write -->|เขียนล้มเหลว| Fix
 ```
 
-Form Setup อ่านข้อมูลสรุปจาก BFF และเปิด Builder ของฟอร์มที่ได้รับอนุญาต การเปลี่ยนหน้าใช้ฟังก์ชันที่เรียกตัวบันทึกก่อนนำทาง ถ้าบันทึกล้มเหลวจะค้างที่หน้าเดิม เมื่อเจ้าของกด Publish ระบบบันทึก Draft และ Branding แล้วตรวจว่าข้อมูลฟอร์มพร้อมก่อนเปิดกล่องยืนยัน หากผู้จัดยกเลิก ระบบคงอยู่ที่หน้า Review โดยเก็บ Draft ที่บันทึกไว้แล้ว หลังเขียน snapshot สำเร็จ ระบบรอให้ปิดกล่องแจ้งผลก่อนเปิดหน้า QR [บันทึกก่อนนำทาง](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/draft.ts#L18-L24) · [Form Setup และทางเข้า Builder](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/EventFormsSetup.tsx#L20-L75) · [บันทึก ตรวจ และยืนยัน Publish](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/EventPublishPanel.tsx#L72-L143)
+ปุ่ม Publish บันทึกงานก่อนเปิดกล่องยืนยัน เมื่อยืนยันจึงส่ง `POST /api/event/setup/publish` ตาม revision ที่เพิ่งอ่าน ผู้ใช้ที่ยกเลิกยังกลับมาแก้ร่างที่บันทึกแล้วได้ เมื่อเซิร์ฟเวอร์ตอบสำเร็จ ปุ่มในกล่องแจ้งผลพาไป `/event/qr` [ลำดับในหน้าจอ](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/components/event/setup/EventPublishPanel.tsx#L111-L145) · [การตรวจ session และ eventId](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/app/api/event/setup/publish/route.ts#L9-L21)
 
-## Data Structure
+## เงื่อนไขที่เปลี่ยนผลลัพธ์
 
-| ข้อมูล | สิ่งที่ใช้ต่อในขั้นถัดไป | ที่เก็บ |
-| --- | --- | --- |
-| `EventDraft` | เวลา การเปิดฟอร์ม ความจุ และชุดคำแปลตามรหัสภาษา | LocalStorage โดยร่างหลายภาษาใช้คีย์ตามผู้ใช้และอีเวนต์ |
-| Branding และ Whitelist | สีและสื่อของงาน หรือรายการ `uniqueId` สำหรับต้นแบบนำเข้า | LocalStorage คนละคีย์ แยกผู้ใช้ อีเวนต์ และภาษา |
-| Publication receipt | `publishedAt`, `draft`, `branding` และ `forms` ที่ผ่านการตรวจ | LocalStorage โดย snapshot หลายภาษาใช้คีย์ตามผู้ใช้และอีเวนต์ |
+| สถานการณ์ | ผลที่เกิดขึ้น |
+| --- | --- |
+| Save Draft แล้วข้อมูลเหมือนฉบับปัจจุบัน | ได้สถานะเดิมกลับมา ถ้าข้อมูลเปลี่ยน เซิร์ฟเวอร์จึงตรวจ revision และเพิ่ม revision เมื่อบันทึกสำเร็จ การเขียนทับร่างที่เปลี่ยนไปแล้วได้ `409 SETUP_CONFLICT` |
+| Public ปิด Registration หรือ Survey | เลือกเปิดได้ศูนย์ หนึ่ง หรือสองฟอร์ม เมื่อปิด Survey ค่า `surveyAccess` เป็น `null` เมื่อเปิด Survey อย่างเดียวจะเป็น Direct และเมื่อเปิดทั้งคู่จึงเลือก Registration Required ได้ |
+| Private | บังคับเปิด Registration ก่อน Publish ต้องมี Whitelist ที่บันทึกแล้วอย่างน้อยหนึ่งรายการ ผูกกับ Registration และ Unique Field ปัจจุบัน |
+| มีรูปที่ยังรออัปโหลด | API ตอบ `422 SETUP_MEDIA_PENDING` ผู้จัดกลับไปอัปโหลดรูปอีกครั้งหรือนำรูปที่ค้างออก แล้วบันทึกร่างก่อนลองใหม่ |
+| Publish ฟอร์มที่เปิดใช้ | เซิร์ฟเวอร์เลือกฟอร์มชนิดนั้น ตรวจว่าอยู่ในอีเวนต์เดียวกัน และใช้ตัวตรวจของ Builder เมื่อฟอร์มอยู่ในสถานะ draft จากนั้นบันทึกนิยามและช่วงเวลาไว้ใน snapshot |
+| เซิร์ฟเวอร์บันทึกสำเร็จ แต่ผู้จัดส่งคำขอเดิมซ้ำ | เมื่อมี snapshot อยู่แล้วและ revision ปัจจุบันเท่ากับ revision ที่ส่งมาบวกหนึ่ง เซิร์ฟเวอร์คืนข้อมูลที่เผยแพร่แล้ว |
 
-เมื่อเปิด workspace ระบบเลือกรายการ Publish ที่บันทึกไว้ก่อน Draft สำหรับบัญชีที่มีสิทธิ์ใช้ข้อมูลตั้งค่าในเครื่อง ส่วน Draft เก่าที่เก็บแยกตามภาษาจะใช้ข้อมูลร่วมจากภาษาเริ่มต้นของอีเวนต์เมื่อหาได้ และรวมข้อความของแต่ละภาษากลับเข้าด้วยกัน [คีย์ Draft และการอ่านฉบับเก่า](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/draft.ts#L58-L74) · [การรวม Draft เก่า](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/draft.ts#L106-L177) · [คีย์ Branding](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/branding.ts#L48-L53) · [คีย์ Whitelist](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/whitelist.ts#L28-L39) · [ลำดับเลือกข้อมูล workspace](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/workspace.ts#L15-L38)
+[การเทียบ revision ตอนบันทึก](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/services/event/setup.ts#L131-L155) · [กติกาสิทธิ์ฟอร์ม](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/core/event/access.ts#L8-L17) · [การผูก Whitelist](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/core/event/whitelist.ts#L96-L115) · [เงื่อนไข Publish และฟอร์ม](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/services/event/setup.ts#L357-L398) · [ตัวตรวจฟอร์ม](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/core/event/publication.ts#L165-L174)
 
-## Algorithm
+## ตัวอย่าง revision และสถานะงาน
 
-สมมติงานอบรมเปิดทั้งสองฟอร์มและเลือก Survey แบบ `registered_only` เมื่อผู้จัดปิด Registration แต่เปิด Survey ค้างไว้ `normalizeEventAccess()` ตรวจ `hasSurvey` ก่อน แล้วปรับผลเป็น `public` เพราะเงื่อนไขลงทะเบียนก่อนใช้ไม่ได้แล้ว ถ้าปิด Survey ต่อ ผลจะเป็น `null` การปรับนี้เกิดในหน่วยความจำและเป็นส่วนหนึ่งของการตรวจร่างเมื่ออ่านจากที่เก็บ [เงื่อนไขปรับค่า Survey](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/access.ts#L7-L15) · [สคีมา Draft ใช้ normalizeEventAccess](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/draft.ts#L49-L56)
+สมมติร่างที่พร้อมเผยแพร่มี revision `2` และงานจะเริ่มพรุ่งนี้ เจ้าของยืนยัน Publish ด้วย revision `2` เมื่อผ่านการตรวจ เซิร์ฟเวอร์เขียน revision `3` พร้อมรายละเอียดงาน Branding และฟอร์มที่เปิดใช้ แล้วตั้งสถานะเป็น `scheduled` หากงานเริ่มแล้วแต่ยังไม่จบ สถานะเป็น `open` ส่วนงานที่ถึงเวลาสิ้นสุดแล้วเป็น `closed` การ Save Draft อย่างเดียวไม่มีขั้นเปลี่ยนสถานะนี้ [สร้าง snapshot และกำหนดสถานะ](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/services/event/setup.ts#L401-L433)
 
-การเขียน snapshot ตรวจซ้ำว่าข้อมูลผ่านกติกาและยังไม่มี receipt เดิม จากนั้นจึงเขียนข้อมูลครบชุดครั้งเดียว เมื่อมี Web Locks ระบบใช้ lock เดียวคร่อมการตรวจและเขียน กรณีรองรับหลายภาษาใช้ snapshot เดียวสำหรับทุกภาษา [ขั้นตอนเขียนและกันการบันทึกซ้ำ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/publication.ts#L190-L235) · [ทดสอบการคง snapshot หลายภาษา](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/tests/event-setup.cjs#L2491-L2543)
+บน `dev` หน้า Setup รอข้อมูล workspace ล่าสุดก่อนให้แก้ไข และ service อ่านอีเวนต์ล่าสุดก่อนบันทึก ช่วยให้การบันทึก Branding แล้วไปหน้า Publish ทันทีใช้ revision ปัจจุบัน กรณี 8 MiB ที่ทดสอบบน Preview ผ่านจาก revision `2` ถึง `3` ด้วยการยืนยันครั้งเดียว [การอ่าน workspace](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/hooks/useEventWorkspace.ts#L28-L66) · [การอ่านอีเวนต์](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/services/event/setup.ts#L29-L38) · [ผลทดสอบ Preview #83](https://github.com/raksitbell/eventsurvey_platform/pull/83)
 
-ในการนำเข้า CSV Whitelist ระบบข้ามแถวว่างระหว่างอ่าน CSV แล้วใช้แถวแรกที่อ่านได้เป็นหัวตารางเพื่อระบุคอลัมน์ `Unique ID` แล้วใช้ `Set` จำอีเมลที่ใช้สิทธิ์แล้วและอีเมลที่รับเข้าในรอบนี้ ถ้าไฟล์มี `guest@example.com` และ `GUEST@example.com` การแปลงเป็นตัวพิมพ์เล็กทำให้ทั้งคู่ตรงกับคีย์เดียวกัน แถวที่ซ้ำจึงถูกนับในรายการผิดพลาด การยืนยันนำเข้าจะเตรียมรายการบนหน้าจอ และปุ่ม Save จึงเขียนลง LocalStorage [อ่าน CSV และข้ามแถวว่าง](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/whitelist.ts#L80-L96) · [ตรวจรายการและกรองอีเมลซ้ำ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/whitelist.ts#L122-L186) · [การนำเข้าและบันทึกรายการ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/whitelist/EventWhitelistPanel.tsx#L108-L147)
-
-ดูต่อ [Branding](Branding) · [Registration Builder](Registration-Builder) · [Survey Builder](Survey-Builder) · [QR Code](QR-Code)
+ดูต่อ [Branding](Branding) · [Form Preview](Form-Preview) · [QR Code](QR-Code) · [Participant](Participant)

@@ -1,44 +1,50 @@
 # Branding
 
-สมมติผู้จัดต้องการให้หน้างานใช้หัวสีเข้ม พื้นหลังสีอ่อน และลิงก์ในโทนเดียวกับโลโก้ หน้า `/event/branding` ให้ปรับสีและสื่อแล้วดูผลใน Participant Preview หน้านี้อ้างอิงสาขา `feature/event-setup` ที่ commit `e38704a` โดย Preview ใช้ Branding จากเบราว์เซอร์ของผู้จัด ส่วนหน้า Public Event ใน commit นี้ใช้ค่า Branding เริ่มต้นและอาจอ่าน banner จากข้อมูลฝั่งเซิร์ฟเวอร์ [Preview โหลด Branding](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/participant/ParticipantEventPreviewPanel.tsx#L33-L54) · [Branding บน Public Event](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/services/event/public-event.ts#L189-L209)
+ผู้จัดเลือกสี โลโก้ และแบนเนอร์แล้วดูผลจาก Preview ได้ทันที ตัวอย่างที่แยกพฤติกรรมสองรุ่นได้ชัดคือแบนเนอร์ขนาด **8 MiB** บน `main@efdb0e5` เบราว์เซอร์ส่งรูปแบบ multipart ผ่าน API ของแอปไปยังดิสก์ ส่วน `dev@08885a8` บน Vercel Preview ที่เชื่อม Private Blob จะส่งไฟล์ตรงจากเบราว์เซอร์เข้า store ร่างและ snapshot ทั้งสองรุ่นอ้างรูปด้วย URL ของ EventSurvey ที่ใช้ UUID เดิม [เส้นทางบน main](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/core/event/setup-media-local.ts#L66-L80) · [การเขียนไฟล์ลงดิสก์](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/services/event/setup-media.ts#L175-L195) · [เส้นทางบน dev](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/core/event/setup-media-local.ts#L63-L94)
 
-## Logic
+## สีและการเตรียมรูป
 
-| ค่า | การใช้บน Participant Screen |
+| สิ่งที่เลือก | ผลกับหน้าผู้เข้าร่วม |
 | --- | --- |
-| Primary | สีแถบส่วนหัวและพื้นหลังกรอบแบนเนอร์ |
-| Secondary | พื้นผิวเนื้อหาและส่วนท้าย เป็นสีเริ่มต้นของพื้นหลังแบบไล่สีด้วย |
-| Accent | สีตั้งต้นสำหรับคำนวณสีลิงก์และสีไอคอนของปุ่มควบคุมในโหมดสว่าง |
+| Primary, Secondary, Accent | Primary ใช้กับ Header ส่วน Secondary ใช้เป็นพื้นหลังและเป็นสี Footer จนกว่าจะเลือก `footerColor` ระบบปรับสีข้อความ Accent บนพื้นหลังให้มี contrast อย่างน้อย 4.5 ต่อ 1 เมื่อกำหนดความทึบของ Header หรือ Footer ระบบเลือกสีตัวอักษรจากสีพื้นหลังที่ผสมแล้ว |
+| Icon หรือ Wordmark | ตัวเลือก identity รับ PNG/SVG ขนาดไม่เกิน 5 MiB กรอบครอปของ Icon เป็น 1:1 และ Wordmark เป็น 16:5 |
+| แบนเนอร์ | รูปต้นทางต้องเล็กกว่า 10 MiB และเปิดอ่านได้ แบนเนอร์ 3:4 ใช้ขนาดขั้นต่ำ 900 × 1200, 1:1 ใช้ 1080 × 1080 และ 16:9 ใช้ 1920 × 1080 ตำแหน่งครอปเป็นอีกค่าหนึ่งที่เก็บคู่กับ URL |
+| ไฟล์ที่ใช้บันทึก | แอปลองย่อ JPEG/PNG และเก็บผลเมื่อได้ไฟล์ที่เล็กลง สำหรับ SVG เบราว์เซอร์เตรียมเป็น PNG ก่อนส่งขึ้นเซิร์ฟเวอร์ |
 
-ตัวเลือกสีรับค่า HEX หกหลัก เช่น `#FF0000` ช่อง HEX ที่กรอกครบและชุดสีสำเร็จรูปเรียกตัวบันทึกทันที เมื่อบันทึกล้มเหลว สีเดิมยังคงอยู่และตัวเลือกแสดงข้อผิดพลาด หลังมี receipt การเผยแพร่แล้ว ตัวแก้ไขปฏิเสธการเปลี่ยน Branding ในเบราว์เซอร์ [การใช้สีในเนื้อหาและกรอบแบนเนอร์](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/participant/ParticipantEventContent.tsx#L35-L80) · [สีส่วนหัว](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/participant/ParticipantHeader.tsx#L35-L36) · [สีส่วนท้าย](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/participant/ParticipantFooter.tsx#L12-L15) · [การตรวจและบันทึกค่าสี](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/branding/BrandingColorPicker.tsx#L122-L151) · [เงื่อนไขใน useEventBranding](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/hooks/useEventBranding.ts#L21-L51)
+[การเลือกสีและความทึบ](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/core/event/participant-colors.ts#L30-L79) · [ข้อจำกัดตัวเลือก identity](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/components/event/setup/branding/BrandingUploadDialog.tsx#L72-L100) · [กรอบครอป](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/utils/image-upload.ts#L28-L35) · [ขนาดแบนเนอร์](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/core/event/banner-layout.ts#L1-L15) · [การย่อรูป](https://github.com/raksitbell/eventsurvey_platform/blob/efdb0e5653f6f5511ff1b0e467e6bd2b5116338b/src/utils/image-upload.ts#L231-L252) · [การแปลง SVG](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/core/event/setup-media-local.ts#L96-L114)
 
-## Flow
+## Private Blob บน dev
 
 ```mermaid
-flowchart TD
-    Start["ผู้จัดแก้ Branding"] --> Color["เลือกค่า HEX ที่ใช้ได้"]
-    Start --> Banner["เลือกแบนเนอร์และยืนยันตำแหน่งครอป"]
-    Start --> Identity["เตรียมรูปโลโก้หรือ Wordmark"]
-    Banner -->|ตรวจรูปผ่าน| Store{"ตรวจสคีมาและบันทึกได้?"}
-    Identity -->|ยืนยันรูป| Draft["เก็บรูปในร่างของกล่อง Branding"]
-    Banner -->|ตรวจรูปไม่ผ่าน| Error
-    Identity -->|เตรียมรูปไม่สำเร็จ| Error
-    Draft -->|บันทึก Branding| Store
-    Color --> Store
-    Store -->|ได้| Preview["อัปเดตค่าและ Preview"]
-    Store -->|ไม่ได้| Error["แสดงข้อผิดพลาดและคงค่าเดิม"]
+sequenceDiagram
+    participant UI as เบราว์เซอร์ผู้จัด
+    participant API as EventSurvey API
+    participant Blob as Private Blob
+    UI->>API: prepare พร้อมชนิดและขนาด
+    API-->>UI: UUID และ URL อัปโหลดชั่วคราว
+    UI->>Blob: PUT ข้อมูลภาพ
+    UI->>API: complete ด้วย UUID เดิม
+    API->>Blob: ตรวจไบต์และเขียนหรือยืนยัน manifest
+    API->>Blob: ยกเลิกวันหมดอายุของรูป
+    API-->>UI: URL ถาวรของ EventSurvey
+    UI->>API: บันทึก URL ลงร่างของอีเวนต์
 ```
 
-แบนเนอร์ในหน้าตั้งค่าสื่อบันทึกเมื่อยืนยันตำแหน่งครอป ส่วนรูปโลโก้หรือ Wordmark ที่ยืนยันจากกล่องอัปโหลดจะอยู่ในร่างของกล่อง Branding จนกดบันทึก Branding รูปต้องอยู่ในประเภทที่รองรับและมีขนาดน้อยกว่า 10 MiB เบราว์เซอร์ต้องเปิดรูปได้ และแบนเนอร์ต้องผ่านขนาดขั้นต่ำของรูปแบบที่เลือก เมื่อเปิดการปรับภาพสำหรับ JPEG หรือ PNG ที่ใหญ่เกินเกณฑ์ ระบบลองลดขนาดโดยรักษาสัดส่วนและเก็บไฟล์ที่เล็กกว่า ก่อนแปลงเป็น Data URL ระบบตรวจว่าข้อมูลภาพที่จะบันทึกมีขนาดไม่เกิน 1 MiB [บันทึกเมื่อยืนยันแบนเนอร์](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/branding/BannerCropDialog.tsx#L91-L115) · [การบันทึกแบนเนอร์และรูปแบบ](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/branding/SetupMediaPanel.tsx#L140-L159) · [ร่างรูปแล้วบันทึก Branding](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/components/event/setup/branding/SetupBrandingDialog.tsx#L83-L116) · [ตรวจไฟล์ ย่อรูป และสร้าง Data URL](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/utils/image-upload.ts#L244-L277)
+ในเส้นทางที่สำเร็จ `prepare` ตรวจสิทธิ์ `manage_event` อีเวนต์และสถานะ draft ก่อนออก URL สำหรับเขียนรูปที่ path เดียวตามชนิดไฟล์ เมื่ออัปโหลดแล้วตัวรูปมีอายุหนึ่งวัน ขั้น `complete` ตรวจจำนวนไบต์และชนิดภาพจริง จากนั้นเขียนหรือยืนยัน **manifest** ซึ่งระบุอีเวนต์ ประเภทรูป MIME type และขนาด แล้วจึงยกเลิกวันหมดอายุและคืน `/api/event/setup/media/<uuid>` [สิทธิ์และสถานะอีเวนต์](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/app/api/event/setup/media/route.ts#L65-L90) · [เงื่อนไข URL อัปโหลด](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/services/event/setup-media-blob.ts#L44-L64) · [ขั้น complete](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/services/event/setup-media-blob.ts#L86-L122)
 
-## Data Structure
+| จุดที่เกิดปัญหา | สิ่งที่เกิดขึ้น |
+| --- | --- |
+| Vercel ยังไม่ได้เชื่อม store หรือเปิดใช้ดิสก์โดยไม่มีพาธที่ใช้ได้ตามการตั้งค่า | เมื่อไม่มี backend ที่กำหนดไว้ `prepare` ตอบ `503 SETUP_MEDIA_STORAGE_UNAVAILABLE` ก่อนส่งไฟล์ โหมดดิสก์ที่ตั้งค่าถูกต้องใช้ multipart ผ่าน API |
+| การเขียน manifest ล้มเหลว | รูปยังหมดอายุในหนึ่งวัน เมื่อยืนยัน manifest ไม่ได้ แอปยังไม่คืน URL ที่ใช้บันทึกได้ |
+| เขียน manifest ได้ แต่ยกเลิก TTL ล้มเหลว | ระหว่างที่รูปยังมีวันหมดอายุ แอปปฏิเสธการอ่านและการอ้างรูปในร่าง ผู้เรียกสามารถส่ง `complete` ซ้ำด้วย UUID เดิมขณะที่ไฟล์ยังอยู่ |
+| อัปโหลดไม่สำเร็จ แต่ผู้จัดยังต้องการเก็บร่าง | ไฟล์ไม่เกิน 1 MiB เก็บสำรองในเบราว์เซอร์เดิมได้ ร่างฝั่งเซิร์ฟเวอร์เก็บค่าเดิมพร้อมทำเครื่องหมาย `pendingMedia` รายภาษาจนกว่าจะแก้ไข ผู้จัดต้องจัดการรูปที่ค้างก่อน Publish |
 
-`EventBranding` เก็บสีหลักสามค่าเป็นสตริง ส่วน `logo` และ `banner` เป็น `null` หรือออบเจ็กต์ที่มี `name` กับ `url` สำหรับภาพที่เตรียมจากไฟล์ `url` เป็น Data URL ที่เก็บข้อมูลภาพไว้ในข้อความได้ Banner เพิ่ม `cropPosition` ได้ในช่วง 0–100 ทำให้เปลี่ยนจุดจัดวางโดยใช้ข้อมูลภาพเดิม ข้อมูลเก็บเป็น JSON ใน LocalStorage โดยแยกคีย์ตามผู้ใช้ อีเวนต์ และภาษา [ชนิด EventBranding](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/types/event/branding.ts#L1-L27) · [สคีมาและคีย์ของ Branding](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/branding.ts#L13-L74)
+[เลือก Blob หรือ disk](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/services/event/setup-media-blob.ts#L22-L26) · [การตอบ prepare](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/app/api/event/setup/media/route.ts#L39-L55) · [ตรวจการตั้งค่าดิสก์](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/services/event/setup-media.ts#L133-L144) · [รูปที่พร้อมใช้](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/services/event/setup-media-blob.ts#L110-L137) · [เทสต์การลองใหม่](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/tests/event-setup-blob.cjs#L128-L166) · [การเก็บรูปสำรอง](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/core/event/setup-media-local.ts#L143-L168)
 
-## Algorithm
+## ผู้เข้าร่วมเปิดรูปได้เมื่อใด
 
-สี `#FF0000` แยกเป็น RGB `(1, 0, 0)` หลังหารช่องสีทุกช่องด้วย 255 ค่าสูงสุดคือ 1 และต่ำสุดคือ 0 จึงได้ความสว่าง 1 และความอิ่มสี `(1 - 0) / 1 = 1` ช่องสีแดงมีค่าสูงสุดและช่องเขียวกับน้ำเงินเท่ากัน จึงได้มุม Hue 0° หรือสีแดง เมื่อเลื่อนตัวเลือกสี ระบบแปลง HSV กลับเป็น HEX สำหรับการบันทึก [การแปลง HEX และ HSV](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/branding-colors.ts#L18-L66)
+เมื่อผู้ชมเรียก URL รูป แอปตรวจว่ามีรูปที่พร้อมใช้และ snapshot ของงานสถานะ `scheduled`, `open` หรือ `closed` อ้างรูปนั้นอยู่หรือไม่ ถ้ายังเป็นรูปของ draft ผู้เรียกต้องมี session และสิทธิ์จัดการอีเวนต์ ผู้ชมทั่วไปจะได้ `404` เมื่อผ่านการตรวจในโหมด Blob แอปส่ง `307` ไปยัง URL อ่านชั่วคราว อายุ 60 วินาที [การตรวจ snapshot และสิทธิ์](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/app/api/event/setup/media/%5Bid%5D/route.ts#L25-L57) · [การออก URL อ่าน](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/src/services/event/setup-media-blob.ts#L140-L147)
 
-สีลิงก์มีอีกขั้นหนึ่ง เมื่อ Accent บน Secondary มี contrast ต่ำกว่า 4.5 ต่อ 1 ระบบค่อย ๆ ขยับสีลิงก์เข้าหาสีข้อความดำหรือขาวที่เลือกสำหรับพื้นนั้น แล้ววัดซ้ำจากสี HEX ที่ปัดเศษแล้ว CSS ยังได้รับ Accent ต้นฉบับผ่านตัวแปรแยกต่างหาก [การปรับสีลิงก์ตามพื้นหลัง](https://github.com/raksitbell/eventsurvey_platform/blob/e38704a5b4e9d7e0689339fcc56e3912510a1011/src/core/event/participant-colors.ts#L26-L59)
+การทดสอบจริงใน Chrome บน Preview ของ #83 ใช้แบนเนอร์ BMP 8,388,608 ไบต์ ได้ `404` ก่อน Publish และอ่านรูปหลัง Publish ได้ `200` โดย SHA-256 ตรงกับไฟล์ต้นฉบับ หลังรวม #84 ชุด CI ของ `dev@08885a8` ผ่าน 261/261 รวมเทสต์ที่จำลอง Blob SDK ล้มเหลว ก่อนใช้งาน Production ให้เชื่อม private store แยกและตรวจว่าต้องย้ายรูปเดิมบน volume โดยรักษา UUID หรือไม่ [Preview #83](https://github.com/raksitbell/eventsurvey_platform/pull/83) · [ผล CI บน dev](https://github.com/raksitbell/eventsurvey_platform/actions/runs/44690458139) · [วิธีย้ายรูป](https://github.com/raksitbell/eventsurvey_platform/blob/08885a89c89675fac7e5a2bc08b7d9d5a1428ed6/README.md#L101-L109)
 
 ดูต่อ [Event Setup](Event-Setup) · [Participant](Participant) · [LCD](LCD)
